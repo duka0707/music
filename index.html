@@ -1,9 +1,58 @@
 ﻿<!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101112"><title>Эфир — Музыкальная студия</title><link rel="stylesheet" href="style.css">
-<body><header><div class="bar"><a href="./" class="brand"><span class="brandmark"></span>Эфир<span class="branddot">.</span></a><div class="headright"><span class="local"><b></b> Локальная студия</span><button class="icon screen" id="screen" aria-label="Полный экран" title="Полный экран" data-icon="expand"></button></div></div></header>
-<main><div class="intro"><h1>Музыкальная студия</h1><p>Твоя музыка, обложка и текст в одном плеере.</p></div>
-<section class="studio"><article class="player"><div class="art"><img id="cover" src="assets/cover.jpg" alt="Обложка трека"><div class="shade"></div><span class="cover-tag"><i data-icon="disc"></i> ОБЛОЖКА</span><div class="track"><div class="micro"><span class="equal"><b></b><b></b><b></b><b></b></span> СЕЙЧАС В ПЛЕЕРЕ</div><h2 id="title">Тише воды</h2><span id="artist">Демо-трек</span></div></div>
-<div class="transport"><div class="wavebox"><div id="wave"></div><input id="seek" type="range" value="0" min="0" max="1000" aria-label="Позиция воспроизведения"></div><div class="times"><span id="time">0:00</span><span id="duration">0:56</span></div><div class="controls"><button id="loop" class="icon" data-icon="repeat" aria-label="Повтор трека" aria-pressed="false"></button><div class="center"><button class="icon" id="prev" data-icon="prev" aria-label="Предыдущая строка"></button><button class="play" id="play" data-icon="play" aria-label="Воспроизвести"></button><button class="icon" id="next" data-icon="next" aria-label="Следующая строка"></button></div><button class="icon" id="mute" data-icon="volume" aria-label="Выключить звук"></button></div></div></article>
-<article class="lyrics"><div class="panelhead"><div><i data-icon="lines"></i><h2>Текст трека</h2></div><button id="editTop" class="icon" data-icon="edit" aria-label="Редактировать текст"></button></div><div class="viewport"><div id="lines"></div></div><div class="lyricfoot"><span><b></b> Синхронизация</span><span id="count">01 / 08</span></div></article></section>
-<section class="materials"><h2>Материалы проекта</h2><div class="tiles"><button id="audioBtn"><i data-icon="music"></i><span><strong>Своя музыка</strong><small>Загрузить аудиофайл</small></span><em data-icon="plus"></em></button><button id="photoBtn"><i data-icon="image"></i><span><strong>Своя обложка</strong><small>Выбрать фото</small></span><em data-icon="plus"></em></button><button id="textBtn"><i data-icon="type"></i><span><strong>Свой текст</strong><small>Добавить строки</small></span><em data-icon="plus"></em></button></div></section>
-</main><audio id="audio" src="assets/demo.wav" preload="metadata"></audio><input hidden type="file" id="audioFile" accept="audio/*"><input hidden type="file" id="photoFile" accept="image/*"><dialog id="editor"><form method="dialog"><h2>Текст трека</h2><p>Каждая строка появится в своё время. Длительность трека делится между строками поровну.</p><textarea id="draft" required aria-label="Строки песни"></textarea><div class="actions"><button type="button" id="cancel">Отмена</button><button class="save">Сохранить</button></div></form></dialog><div role="status" id="status"></div><script src="app.js"></script></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09090a">
+  <title>Эфир — Текст песни</title>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <div class="stage">
+    <header>
+      <div class="clock"><strong id="clock"></strong> <span id="day"></span></div>
+      <button class="capsule" id="settingsBtn" title="Настройки плеера" aria-label="Настроить музыку, обложку и текст">
+        <img id="miniCover" src="assets/cover.jpg" alt="">
+        <span><strong data-title>Тише воды</strong><small data-artist>Демо-трек</small></span>
+        <b class="dots" aria-hidden="true">···</b>
+      </button>
+      <div class="indicators" aria-hidden="true"><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><i></i><i></i><i></i></span></div>
+    </header>
+    <main>
+      <button class="art" id="changeCover" aria-label="Выбрать фото обложки">
+        <img id="cover" src="assets/cover.jpg" alt="">
+        <span class="caption"><strong data-title>Тише воды</strong><b id="elapsed">00:00:00</b></span>
+      </button>
+      <section class="player card" aria-label="Плеер">
+        <button class="track" id="changeTrack" title="Выбрать музыку"><strong data-title>Тише воды</strong><small data-artist>Демо-трек</small></button>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
+        <div class="times"><span id="time">0:00</span><span id="duration">−0:56</span></div>
+        <div class="transport"><button id="prev" data-icon="prev" aria-label="Предыдущая строка"></button><button id="play" data-icon="play" aria-label="Воспроизвести"></button><button id="next" data-icon="next" aria-label="Следующая строка"></button></div>
+      </section>
+      <section class="lyrics" aria-label="Текст песни">
+        <button class="lyrics-label" id="editTop" title="Редактировать текст">Текст песни</button>
+        <div class="viewport"><div id="lines"></div></div>
+      </section>
+      <section class="widgets" aria-label="Виджеты">
+        <div class="pulse card" aria-label="Декоративный индикатор пульса">
+          <h2><span>♥</span> Пульс</h2><div class="reading"><strong>96</strong><small>уд/мин</small></div>
+          <svg viewBox="0 0 140 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 19h18l4-4 3 4h7l3-15 5 23 3-10 4 2h41l4-4 4 4h6l3-15 5 23 3-9 5 1h21"/></svg>
+        </div>
+        <fieldset class="choices card"><legend>Ответ</legend><h2 aria-hidden="true">Ответ</h2>
+          <label>Да<input type="radio" name="answer" checked></label>
+          <label>Звук<input type="radio" name="answer"></label>
+          <label>Флекс<input type="radio" name="answer"></label>
+        </fieldset>
+      </section>
+    </main>
+  </div>
+  <audio id="audio" src="assets/demo.wav" preload="metadata"></audio>
+  <input hidden type="file" id="audioFile" accept="audio/*"><input hidden type="file" id="photoFile" accept="image/*">
+  <dialog id="settings" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Настройки плеера</h2>
+    <div class="settings-list"><button id="audioBtn">Выбрать музыку</button><button id="photoBtn">Выбрать фото</button><button id="textBtn">Изменить текст</button><button id="loop" aria-pressed="false">Повтор трека</button><button id="mute" aria-pressed="false">Без звука</button><button id="screen">Полный экран</button></div>
+    <button class="done" id="closeSettings">Готово</button>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle"><form method="dialog"><h2 id="editorTitle">Текст песни</h2><p>Каждая строка — отдельный фрагмент. Время трека делится между ними поровну.</p><textarea id="draft" required aria-label="Строки песни"></textarea><div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div></form></dialog>
+  <div role="status" id="status"></div><script src="app.js?v=2"></script>
+</body>
+</html>
