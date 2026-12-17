@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#09090a">
   <title>Эфир — Музыкальный плеер</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="stage">
@@ -72,7 +72,19 @@
       <div class="actions"><button type="button" id="cancelDetails">Отмена</button><button class="done">Сохранить</button></div>
     </form>
   </dialog>
-  <dialog id="editor" aria-labelledby="editorTitle"><form method="dialog"><h2 id="editorTitle">Изменить текст</h2><p>Каждая строка — отдельный фрагмент. Время трека делится между ними поровну.</p><textarea id="draft" required aria-label="Строки песни"></textarea><div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div></form></dialog>
-  <div role="status" id="status"></div><script src="app.js?v=5"></script>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form method="dialog">
+      <h2 id="editorTitle">Изменить текст</h2>
+      <p>Укажи начало каждой строки, например <b>[00:12.50]</b>. Или включи трек, выбери строку и нажми «Поставить метку» в нужный момент.</p>
+      <div class="timing-tools">
+        <button type="button" id="previewPlay">Слушать</button>
+        <output id="previewTime" aria-live="off">00:00.00</output>
+        <button type="button" id="stamp">Поставить метку</button>
+      </div>
+      <textarea id="draft" required aria-label="Строки песни с таймкодами"></textarea>
+      <div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div>
+    </form>
+  </dialog>
+  <div role="status" id="status"></div><script src="app.js?v=6"></script>
 </body>
 </html>

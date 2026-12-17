@@ -9,14 +9,14 @@ function icon(el,name){el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke
 document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon));
 const audio=$('audio'), lines=$('lines');
 let lyrics=[
- 'Тише воды — там, где спит рассвет (тише)',
- 'Только ветер знает дорогу домой',
- 'Над озером меркнет последний огонь (вдали)',
- 'И небо спускается к самой воде',
- 'Выше облаков разливается свет',
- 'Эхо наших слов затихает в ночи',
- 'Тише воды — там, где спит рассвет (тише)',
- 'До утра этот свет сохрани.'
+ '[00:00.00] Тише воды — там, где спит рассвет (тише)',
+ '[00:05.50] Только ветер знает дорогу домой',
+ '[00:12.00] Над озером меркнет последний огонь (вдали)',
+ '[00:19.50] И небо спускается к самой воде',
+ '[00:28.00] Выше облаков разливается свет',
+ '[00:35.00] Эхо наших слов затихает в ночи',
+ '[00:42.50] Тише воды — там, где спит рассвет (тише)',
+ '[00:50.00] До утра этот свет сохрани.'
 ];
 function updateClock(){
  const now=new Date();
@@ -54,10 +54,42 @@ function updateWidgets(index,fraction,remaining){
   widgetValues.state.textContent=audio.paused?'Пауза':'Играет';
  }
 }
-function jump(i){if(length())audio.currentTime=Math.max(0,Math.min(lyrics.length-1,i))*length()/lyrics.length;refresh()}
+const timePrefix=/^\[(\d+):([0-5]\d)(?:[.,](\d{1,3}))?\]\s*/;
+function stampTime(seconds){
+ const ticks=Math.floor(seconds*100);
+ return pad(Math.floor(ticks/6000))+':'+pad(Math.floor(ticks/100)%60)+'.'+pad(ticks%100);
+}
+function parseCues(rows,validate=false){
+ const duration=length();
+ const timed=rows.some(row=>/^\[\d+:/.test(row));
+ let previous=-1;
+ return rows.map((row,index)=>{
+  const match=row.match(timePrefix);
+  if(match){
+   const start=Number(match[1])*60+Number(match[2])+Number('0.'+(match[3]||0));
+   const text=row.slice(match[0].length).trim();
+   if(validate && (!text || start<=previous || !Number.isFinite(start))){
+    throw new Error('Строка '+(index+1)+': добавь текст и укажи время позже предыдущей метки.');
+   }
+   previous=start;
+   return {start,text};
+  }
+  if(validate && timed)throw new Error('Строка '+(index+1)+': укажи метку в формате [00:12.50].');
+  const start=index>0 && !duration ? Infinity : index*duration/rows.length;
+  return {start,text:row};
+ });
+}
+let cues=[];
+let cueTimer;
+function jump(index){
+ const cue=cues[Math.max(0,Math.min(cues.length-1,index))];
+ if(cue && length())audio.currentTime=Math.min(length(),cue.start);
+ refresh();
+}
 function buildLines(){
  lines.replaceChildren();
- lyrics.forEach((line,i)=>{
+ cues=parseCues(lyrics);
+ cues.forEach(({text:line},i)=>{
   const el=document.createElement('button');
   el.className='line';
   for(const part of line.split(/(\([^()]*\))/g)){
@@ -68,10 +100,10 @@ function buildLines(){
   }
   el.onclick=()=>jump(i);lines.append(el);
  });
- active=-1;refresh();
+ active=-2;refresh();
 }
 function position(){
- const el=lines.children[active];if(el){
+ const el=lines.children[Math.max(0,active)];if(el){
   lines.parentElement.style.setProperty('--active-height',el.offsetHeight+'px');
   const offset=Math.max(0,lines.parentElement.clientHeight*.46-el.offsetHeight/2);
   lines.style.transform='translateY('+(offset-el.offsetTop)+'px)';
@@ -82,14 +114,25 @@ function refresh(){
  $('time').textContent=format(t);$('duration').textContent='−'+format(Math.max(0,d-t));$('seek').value=frac*1000;
  $('elapsed').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(pad).join(':');
  $('seek').style.setProperty('--progress',frac*100+'%');
- const i=Math.min(lyrics.length-1,Math.floor(frac*lyrics.length));
+ if($('editor').open)$('previewTime').value=stampTime(t);
+ let low=0,high=cues.length;
+ while(low<high){
+  const mid=Math.floor((low+high)/2);
+  if(cues[mid].start<=t)low=mid+1;
+  else high=mid;
+ }
+ const i=low-1;
+ clearTimeout(cueTimer);
+ if(!audio.paused && cues[low] && cues[low].start<=d){
+  cueTimer=setTimeout(refresh,Math.max(25,(cues[low].start-t)*1000/audio.playbackRate));
+ }
  updateWidgets(i,frac,Math.max(0,d-t));
  if(i!==active){lines.children[active]?.classList.remove('active');active=i;lines.children[i]?.classList.add('active');position()}
 }
 let timer;
 function message(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3800)}
-function playState(){refresh();document.body.classList.toggle('playing',!audio.paused);icon($('play'),audio.paused?'play':'pause');$('play').ariaLabel=audio.paused?'Воспроизвести':'Пауза'}
-audio.onloadedmetadata=buildLines;audio.ontimeupdate=refresh;audio.onplay=audio.onpause=playState;
+function playState(){$('previewPlay').textContent=audio.paused?'Слушать':'Пауза';refresh();document.body.classList.toggle('playing',!audio.paused);icon($('play'),audio.paused?'play':'pause');$('play').ariaLabel=audio.paused?'Воспроизвести':'Пауза'}
+audio.onseeked=audio.onratechange=refresh;audio.onloadedmetadata=buildLines;audio.ontimeupdate=refresh;audio.onplay=audio.onpause=playState;
 audio.onerror=()=>message('Не удалось прочитать аудио. Выберите другой файл.');
 $('play').onclick=async()=>{try{if(audio.paused)await audio.play();else audio.pause()}catch{message('Не удалось воспроизвести аудио. Проверьте файл.')}};
 $('seek').oninput=e=>{if(length())audio.currentTime=e.target.value/1000*length();refresh()};
@@ -172,7 +215,43 @@ $('detailsForm').onsubmit=event=>{
  save('details',{title,artist:$('trackArtist').value.trim()});
  $('details').close();
 };
-$('textBtn').onclick=async()=>{if($('settings').open)$('settings').close();await ready;$('draft').value=lyrics.join('\n');$('editor').showModal()};
+const draft=$('draft');
+$('textBtn').onclick=async()=>{
+ $('settings').close();
+ await ready;
+ draft.value=lyrics.join('\n');
+ draft.setCustomValidity('');
+ draft.setSelectionRange(0,0);
+ $('editor').showModal();
+ refresh();
+};
+$('previewPlay').onclick=()=>$('play').click();
+$('stamp').onclick=()=>{
+ const pos=draft.selectionStart;
+ const start=pos===0?0:draft.value.lastIndexOf('\n',pos-1)+1;
+ const next=draft.value.indexOf('\n',pos);
+ const end=next<0?draft.value.length:next;
+ const line=draft.value.slice(start,end).trimStart().replace(timePrefix,'');
+ const stamped='['+stampTime(audio.currentTime||0)+'] '+line;
+ draft.setRangeText(stamped,start,end,'end');
+ const cursor=start+stamped.length+(next<0?0:1);
+ draft.setSelectionRange(cursor,cursor);
+ draft.setCustomValidity('');
+};
+draft.oninput=()=>draft.setCustomValidity('');
 $('cancel').onclick=()=>$('editor').close();
-$('editor').querySelector('form').onsubmit=e=>{e.preventDefault();const value=$('draft').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!value.length){$('draft').focus();return}save('text',value);$('editor').close()};
+$('editor').querySelector('form').onsubmit=event=>{
+ event.preventDefault();
+ const rows=draft.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ try{
+  if(!rows.length)throw new Error('Добавь хотя бы одну строку.');
+  parseCues(rows,true);
+ }catch(error){
+  draft.setCustomValidity(error.message);
+  draft.reportValidity();
+  return;
+ }
+ save('text',rows);
+ $('editor').close();
+};
 buildLines();window.addEventListener('resize',position);
