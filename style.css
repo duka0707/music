@@ -11,7 +11,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;positio
 .capsule img{width:25px;height:25px;border-radius:50%;object-fit:cover}.capsule span,.track{min-width:0;overflow:hidden}.capsule strong,.capsule small,.track strong,.track small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.capsule strong{font-size:12px}.capsule small{font-size:10px;color:#acacae}.dots{margin-left:auto;color:#999;letter-spacing:1px}
 .indicators,.signal,.battery{display:flex;align-items:flex-end}.indicators{gap:19px;padding:5px 0}.signal{gap:3px}.signal i,.battery i{display:block;border-radius:2px;background:#f4f4f6}.signal i{width:4px;height:5px}.signal i:nth-child(2){height:9px}.signal i:nth-child(3){height:13px}.signal i:last-child,.battery i{height:17px}.battery{gap:2px}.battery i{width:8px}
 main{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr);grid-template-areas:"art lyrics" "player lyrics" "widgets lyrics";column-gap:5.3%;row-gap:clamp(10px,2.5svh,20px)}
-.art{grid-area:art;aspect-ratio:1.94;position:relative;overflow:hidden;border-radius:23px;isolation:isolate;background:#242426}
+.art{grid-area:art;aspect-ratio:1.73;position:relative;overflow:hidden;border-radius:23px;isolation:isolate;background:#242426}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000c,transparent 55%);pointer-events:none}
 .caption{position:absolute;bottom:9%;left:4.5%;right:4.5%;display:flex;gap:10px;justify-content:space-between;align-items:center;z-index:1;font-size:clamp(13px,1.3vw,19px);text-shadow:0 1px 5px #000}.caption strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.caption b,.times{font-variant-numeric:tabular-nums}
 .card{border:1px solid var(--border);background:#101011;border-radius:clamp(18px,2.2vw,30px)}
@@ -83,7 +83,7 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
     grid-template-rows: auto auto minmax(min-content, 1fr) auto;
     gap: clamp(8px, 1.3svh, 14px);
   }
-  .art { aspect-ratio: auto; height: clamp(110px, 19svh, 232px); }
+  .art { aspect-ratio: auto; height: clamp(124px, 22svh, 258px); }
   .lyrics { min-height: clamp(168px, 23svh, 320px); }
   .widgets { gap: 10px; }
   .reading { margin-top: 8px; }
@@ -97,7 +97,7 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
     column-gap: clamp(14px, 4vw, 42px);
     row-gap: 6px;
   }
-  .art { height: clamp(56px, 17svh, 95px); aspect-ratio: auto; }
+  .art { height: clamp(64px, 20svh, 108px); aspect-ratio: auto; }
   .line { font-size: clamp(24px, 3.8vw, 39px); }
   .track strong { font-size: 19px; }
   .transport { gap: 2px; }
@@ -180,7 +180,7 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
 .library-row strong, .library-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .library-row small { margin-top: 4px; color: #bbb; }
 .library-row::after { content: '›'; padding-right: 10px; font-size: 24px; color: #ccc; }
-#openDemo, #backLibrary, #addLyrics { min-height: 44px; font-size: 14px; color: #eee; }
+#openDemo, #addLyrics { min-height: 44px; font-size: 14px; color: #eee; }
 #openDemo { margin-top: 20px; }
 #addLyrics { position: relative; z-index: 1; align-self: flex-start; }
 
@@ -188,3 +188,15 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
 #libraryStatus { color: #e3c9b9; font-size: 14px; }
 #libraryStatus:empty { margin: 0; }
 .library-row .record { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle,#eee 5%,#f23459 6% 29%,#27272b 30% 65%,#404046 66%); }
+
+.clock { min-height: 44px; min-width: 44px; justify-self: start; }
+#reloadSite { margin-left: auto; min-height: 44px; padding: 8px 14px; border-radius: 22px; border: 1px solid #ffffff30; font-weight: 500; font-size: 14px; }
+.player { display: grid; grid-template-columns: minmax(0,1fr); }
+.times, .transport { grid-area: 3 / 1; }
+.times { pointer-events: none; }
+.transport { justify-self: center; }
+.player #seek { margin-bottom: 0; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .player { padding-inline: 7px; }
+  .times { align-self: start; }
+}

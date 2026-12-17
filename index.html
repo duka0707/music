@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#09090a">
   <title>Эфир — Музыкальный плеер</title>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <main id="library" class="library">
-    <div class="library-brand"><span aria-hidden="true">♫</span> prod. by. думан</div>
+    <div class="library-brand"><span aria-hidden="true">♫</span> prod. by. думан<button id="reloadSite" type="button">Обновить сайт</button></div>
     <div class="library-heading"><h1>Моя музыка</h1><button id="addTrack" hidden>＋ Добавить трек</button></div>
     <p class="library-note" id="accountNote">Войди, чтобы слушать свою музыку с любого устройства.</p>
     <button class="account-button" id="accountBtn">Войти через Puter</button>
@@ -21,9 +21,8 @@
     <button id="openDemo">Послушать демо <span aria-hidden="true">↗</span></button>
   </main>
   <div class="stage" id="playerScreen" hidden>
-    <button id="backLibrary">‹ Моя музыка</button>
     <header>
-      <div class="clock"><strong id="clock"></strong> <span id="day"></span></div>
+      <button type="button" class="clock" id="backLibrary" aria-label="Вернуться на главный экран" title="На главный экран"><strong id="clock"></strong> <span id="day"></span></button>
       <button class="capsule" id="settingsBtn" title="Настройки плеера" aria-label="Настроить музыку, обложку и текст">
         <svg class="music-logo" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" fill="currentColor"/><path d="M11 18V9l10-2v9M11 12l10-2" fill="none" stroke="white" stroke-width="2"/><g fill="white"><ellipse cx="9" cy="18.5" rx="3" ry="2.5"/><ellipse cx="19" cy="16.5" rx="3" ry="2.5"/></g></svg>
         <strong>prod. by. думан</strong>
@@ -48,7 +47,8 @@
       <section class="lyrics" aria-label="Текст песни">
         <button id="addLyrics" hidden>＋ Добавить текст</button><div class="viewport"><div id="lines"></div></div>
       </section>
-      <section class="widgets" aria-label="Виджеты">
+      <section class="widgets" aria-label="Виджеты"></section>
+      <template id="widgetCatalog">
         <div class="pulse card" aria-label="Декоративный индикатор пульса">
           <h2><span>♥</span> Пульс</h2><div class="reading"><strong>96</strong><small>уд/мин</small></div>
           <svg viewBox="0 0 140 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 19h18l4-4 3 4h7l3-15 5 23 3-10 4 2h41l4-4 4 4h6l3-15 5 23 3-9 5 1h21"/></svg>
@@ -58,15 +58,14 @@
           <label>Звук<input type="radio" name="answer"></label>
           <label>Флекс<input type="radio" name="answer"></label>
         </fieldset>
-        <template id="progressWidgets">
           <div class="card metric"><h2>Ход трека</h2><strong data-value="percent"></strong><progress max="100" value="0" aria-label="Ход трека"></progress></div>
           <div class="card metric"><h2>Строка</h2><strong data-value="line"></strong><small data-value="total"></small></div>
-        </template>
-        <template id="timeWidgets">
           <div class="card metric"><h2>В эфире</h2><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small data-value="state"></small></div>
           <div class="card metric"><h2>Осталось</h2><strong data-value="remaining"></strong><small>до конца трека</small></div>
-        </template>
-      </section>
+        <div class="card metric"><h2>Длительность</h2><strong data-value="duration"></strong><small>весь трек</small></div>
+        <div class="card metric"><h2>Прошло</h2><strong data-value="elapsed"></strong><small>от начала</small></div>
+        <div class="card metric"><h2>Следующая строка</h2><strong data-value="nextCue"></strong><small>до перехода</small></div>
+      </template>
     </main>
   </div>
   <audio id="audio" preload="metadata"></audio>
@@ -98,6 +97,6 @@
       <div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div>
     </form>
   </dialog>
-  <div role="status" id="status"></div><script defer src="https://js.puter.com/v2/"></script><script defer src="app.js?v=9"></script>
+  <div role="status" id="status"></div><script defer src="https://js.puter.com/v2/"></script><script defer src="app.js?v=10"></script>
 </body>
 </html>

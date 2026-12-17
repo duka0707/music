@@ -72,30 +72,44 @@ let active=-1;
 const pad=n=>String(n).padStart(2,'0');
 const format=(n,p=false)=>(p?pad(Math.floor(n/60)):Math.floor(n/60))+':'+pad(Math.floor(n%60));
 const length=()=>Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+let previousPair='';
+try{previousPair=sessionStorage.getItem('efir-last-widgets') || ''}catch{}
+let widgetValues={};
+let widgetProgress=null;
 function selectWidgets(){
- const variants=[null,'progressWidgets','timeWidgets'];
- let selected=Math.floor(Math.random()*variants.length);
- try{
-  const previous=sessionStorage.getItem('efir-widget-pair');
-  if(previous!==null)selected=(Number(previous)+1)%variants.length;
-  sessionStorage.setItem('efir-widget-pair',String(selected));
- }catch{/* Storage can be unavailable in private browsing. */}
- const template=$(variants[selected]);
- if(template)document.querySelector('.widgets').replaceChildren(template.content.cloneNode(true));
+ const catalog=$('widgetCatalog').content.children;
+ const pairs=[];
+ for(let i=0;i<catalog.length;i++){
+  for(let j=i+1;j<catalog.length;j++){
+   if(i+','+j!==previousPair)pairs.push([i,j]);
+  }
+ }
+ const pair=pairs[Math.floor(Math.random()*pairs.length)];
+ previousPair=pair.join(',');
+ try{sessionStorage.setItem('efir-last-widgets',previousPair)}catch{}
+ if(Math.random()<.5)pair.reverse();
+ const widgets=document.querySelector('.widgets');
+ widgets.replaceChildren(...pair.map(i=>catalog[i].cloneNode(true)));
+ widgetValues=Object.fromEntries(Array.from(widgets.querySelectorAll('[data-value]'),el=>[el.dataset.value,el]));
+ widgetProgress=widgets.querySelector('progress');
 }
-selectWidgets();
-const widgetValues=Object.fromEntries(Array.from(document.querySelectorAll('.widgets [data-value]'),el=>[el.dataset.value,el]));
-const widgetProgress=document.querySelector('.widgets progress');
 function updateWidgets(index,fraction,remaining){
  if(widgetProgress){
   widgetProgress.value=fraction*100;
   widgetValues.percent.textContent=Math.floor(fraction*100)+'%';
+ }
+ if(widgetValues.line){
   widgetValues.line.textContent=pad(index+1);
   widgetValues.total.textContent='из '+lyrics.length;
  }
- if(widgetValues.remaining){
-  widgetValues.remaining.textContent=format(remaining);
-  widgetValues.state.textContent=audio.paused?'Пауза':'Играет';
+ if(widgetValues.remaining)widgetValues.remaining.textContent=format(remaining);
+ if(widgetValues.state)widgetValues.state.textContent=audio.paused?'Пауза':'Играет';
+ if(widgetValues.elapsed)widgetValues.elapsed.textContent=format(audio.currentTime || 0);
+ if(widgetValues.duration)widgetValues.duration.textContent=format(length());
+ if(widgetValues.nextCue){
+  const next=cues[index+1];
+  widgetValues.nextCue.textContent=Number.isFinite(next?.start) && next.start<=length()
+   ?format(Math.ceil(Math.max(0,next.start-audio.currentTime))):'—';
  }
 }
 const timePrefix=/^\[(\d+):([0-5]\d)(?:[.,](\d{1,3}))?\]\s*/;
@@ -346,6 +360,7 @@ function resetSource(element,url){
  element.src=url;
 }
 function enterPlayer(){
+ selectWidgets();
  $('library').hidden=true;
  $('playerScreen').hidden=false;
  $('addLyrics').hidden=lyrics.length>0;
@@ -402,6 +417,7 @@ async function openLocal(){
  }
  showDetails();enterPlayer();
 }
+$('reloadSite').onclick=()=>location.reload();
 $('backLibrary').onclick=()=>task(async()=>{
  audio.pause();currentTrack=null;
  $('playerScreen').hidden=true;$('library').hidden=false;
