@@ -203,12 +203,42 @@ const ready=new Promise(resolve=>{
  req.onsuccess=()=>{db=req.result;const store=db.transaction('materials').objectStore('materials');const cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(c){apply(c.key,c.value);c.continue()}else resolve()};cursor.onerror=()=>resolve()};
  }catch{resolve()}
 });
+function audioBlob(file){
+ // Let the media decoder inspect files with generic or missing type information.
+ return file.type==='application/octet-stream' ? file.slice(0,file.size,'') : file;
+}
+let pendingAudio=null;
+function chooseAudio(file){
+ if(pendingAudio)pendingAudio();
+ const probe=document.createElement('audio');
+ const url=URL.createObjectURL(audioBlob(file));
+ function cleanup(){
+  probe.onloadedmetadata=null;
+  probe.onerror=null;
+  probe.removeAttribute('src');
+  probe.load();
+  URL.revokeObjectURL(url);
+  pendingAudio=null;
+ }
+ pendingAudio=cleanup;
+ probe.preload='metadata';
+ probe.onloadedmetadata=()=>{
+  cleanup();
+  save('audio',file);
+ };
+ probe.onerror=()=>{
+  cleanup();
+  message('Браузер не смог открыть этот файл. Выбери другую аудиозапись.');
+ };
+ probe.src=url;
+ probe.load();
+}
 function apply(key,value){
  if(key==='details'){customDetails=value;showDetails();return}
  if(key==='text'){lyrics=value;buildLines();return}
  const el=key==='photo'?$('cover'):audio;
  if(el.src.startsWith('blob:'))URL.revokeObjectURL(el.src);
- el.src=URL.createObjectURL(value);
+ el.src=URL.createObjectURL(key==='audio'?audioBlob(value):value);
  if(key==='audio'){
   audio.load();
   fileDetails={title:value.name.replace(/\.[^.]+$/,'')||'Мой трек',artist:'Своя музыка'};
@@ -234,7 +264,13 @@ $('changeTrack').onclick=()=>$('audioFile').click();
 $('changeCover').onclick=()=>$('photoFile').click();
 for(const key of ['audio','photo']){
  const input=$(key+'File');$(key+'Btn').onclick=()=>{$('settings').close();input.click()};
- input.onchange=()=>{const file=input.files[0];if(file)save(key,file);input.value=''};
+ input.onchange=()=>{
+  const file=input.files[0];
+  input.value='';
+  if(!file)return;
+  if(key==='audio')chooseAudio(file);
+  else save(key,file);
+ };
 }
 $('detailsBtn').onclick=async()=>{
  await ready;

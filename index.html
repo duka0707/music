@@ -57,7 +57,7 @@
     </main>
   </div>
   <audio id="audio" src="assets/demo.wav" preload="metadata"></audio>
-  <input hidden type="file" id="audioFile" accept="audio/*"><input hidden type="file" id="photoFile" accept="image/*">
+  <input hidden type="file" id="audioFile"><input hidden type="file" id="photoFile" accept="image/*">
   <dialog id="settings" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Настройки плеера</h2>
     <div class="settings-list"><button id="audioBtn">Выбрать музыку</button><button id="detailsBtn">Название и артист</button><button id="photoBtn">Выбрать фото</button><button id="textBtn">Изменить текст</button><button id="loop" aria-pressed="false">Повтор трека</button><button id="mute" aria-pressed="false">Без звука</button><button id="screen">Полный экран</button></div>
     <button class="done" id="closeSettings">Готово</button>
@@ -85,6 +85,6 @@
       <div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div>
     </form>
   </dialog>
-  <div role="status" id="status"></div><script src="app.js?v=7"></script>
+  <div role="status" id="status"></div><script src="app.js?v=8"></script>
 </body>
 </html>
