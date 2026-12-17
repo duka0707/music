@@ -61,6 +61,7 @@ let lyrics=[
  '[00:42.50] Тише воды — там, где спит рассвет (тише)',
  '[00:50.00] До утра этот свет сохрани.'
 ];
+const demoLyrics=lyrics.slice();
 function updateClock(){
  const now=new Date();
  $('clock').textContent=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
@@ -195,12 +196,22 @@ function showDetails(){
  document.querySelectorAll('[data-artist]').forEach(label=>label.textContent=artist);
 }
 let db;
+const localMaterials={};
 const ready=new Promise(resolve=>{
  try{
- const req=indexedDB.open('efir-studio',1);
- req.onupgradeneeded=()=>req.result.createObjectStore('materials');
- req.onerror=()=>resolve();
- req.onsuccess=()=>{db=req.result;const store=db.transaction('materials').objectStore('materials');const cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(c){apply(c.key,c.value);c.continue()}else resolve()};cursor.onerror=()=>resolve()};
+  const req=indexedDB.open('efir-studio',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('materials');
+  req.onerror=()=>resolve();
+  req.onsuccess=()=>{
+   db=req.result;
+   const cursor=db.transaction('materials').objectStore('materials').openCursor();
+   cursor.onsuccess=()=>{
+    const entry=cursor.result;
+    if(entry){localMaterials[entry.key]=entry.value;entry.continue()}
+    else resolve();
+   };
+   cursor.onerror=()=>resolve();
+  };
  }catch{resolve()}
 });
 function audioBlob(file){
@@ -224,7 +235,8 @@ function chooseAudio(file){
  probe.preload='metadata';
  probe.onloadedmetadata=()=>{
   cleanup();
-  save('audio',file);
+  if(user)task(()=>uploadTrack(file));
+  else save('audio',file);
  };
  probe.onerror=()=>{
   cleanup();
@@ -235,7 +247,7 @@ function chooseAudio(file){
 }
 function apply(key,value){
  if(key==='details'){customDetails=value;showDetails();return}
- if(key==='text'){lyrics=value;buildLines();return}
+ if(key==='text'){lyrics=value;$('addLyrics').hidden=lyrics.length>0;buildLines();return}
  const el=key==='photo'?$('cover'):audio;
  if(el.src.startsWith('blob:'))URL.revokeObjectURL(el.src);
  el.src=URL.createObjectURL(key==='audio'?audioBlob(value):value);
@@ -247,8 +259,26 @@ function apply(key,value){
  }
 }
 async function save(key,value){
+ if(currentTrack){
+  const track=currentTrack;
+  return task(async()=>{
+   if(key==='details'){
+    const updated={...track,...value};
+    await puter.kv.set(trackKey+track.id,updated);
+    currentTrack=updated;
+   }else if(key==='photo'){
+    const path='efir-cover-'+track.id;
+    await puter.fs.write(path,value,{overwrite:true});
+    await puter.kv.set('efir-photo-'+track.id,path);
+   }else{
+    await puter.kv.set('efir-text-'+track.id,value);
+   }
+   apply(key,value);
+  });
+ }
  await ready;
- if(key==='audio')customDetails=null;
+ if(key==='audio'){customDetails=null;delete localMaterials.details}
+ localMaterials[key]=value;
  apply(key,value);
  try{
   const tx=db.transaction('materials','readwrite');
@@ -257,7 +287,149 @@ async function save(key,value){
   store.put(value,key);
   tx.onabort=()=>message('Материал доступен до закрытия страницы.');
  }catch{message('Материал доступен до закрытия страницы.')}
+ return true;
 }
+const trackKey='efir-track-';
+let user=null;
+let currentTrack=null;
+let working=false;
+async function task(action){
+ if(working)return;
+ working=true;
+ $('library').inert=true;
+ $('playerScreen').inert=true;
+ try{await action();return true}
+ catch(error){
+  const hint='Не удалось завершить действие. Проверь соединение и свободное место в аккаунте.';
+  $('libraryStatus').textContent=hint;
+  message(hint);
+  console.warn('Library request failed',error?.code || error?.name || 'request');
+  return false;
+ }finally{
+  working=false;
+  $('library').inert=false;
+  $('playerScreen').inert=false;
+ }
+}
+function accountUI(){
+ $('accountBtn').textContent=user?'Выйти':'Войти через Puter';
+ $('accountNote').textContent=user?'Аккаунт: '+user.username:'Войди, чтобы слушать свою музыку с любого устройства.';
+ $('addTrack').hidden=!user;
+ $('importTrack').hidden=!user || !localMaterials.audio;
+ $('openDemo').hidden=!!user;
+ $('openDemo').textContent=localMaterials.audio?'Открыть трек с устройства':'Послушать демо ↗';
+}
+async function listTracks(){
+ $('libraryStatus').textContent='Загрузка библиотеки…';
+ $('retryLibrary').hidden=false;
+ const entries=await puter.kv.list(trackKey+'*',true);
+ const tracks=entries.map(entry=>entry.value).sort((a,b)=>b.created-a.created);
+ const list=$('trackList');
+ list.replaceChildren();
+ for(const track of tracks){
+  const row=document.createElement('button');
+  row.className='library-row';
+  const record=document.createElement('i');
+  record.className='record';
+  const labels=document.createElement('span'),title=document.createElement('strong'),artist=document.createElement('small');
+  title.textContent=track.title;artist.textContent=track.artist;
+  labels.append(title,artist);row.append(record,labels);
+  row.onclick=()=>task(()=>openTrack(track));
+  list.append(row);
+ }
+ $('emptyLibrary').hidden=tracks.length>0;
+ $('libraryStatus').textContent='';
+ $('retryLibrary').hidden=true;
+}
+function resetSource(element,url){
+ if(element.src.startsWith('blob:'))URL.revokeObjectURL(element.src);
+ element.src=url;
+}
+function enterPlayer(){
+ $('library').hidden=true;
+ $('playerScreen').hidden=false;
+ $('addLyrics').hidden=lyrics.length>0;
+ buildLines();
+ window.scrollTo(0,0);
+}
+async function openTrack(track){
+ $('libraryStatus').textContent='Открываем трек…';
+ const [audioFile,text,photoPath]=await Promise.all([
+  puter.fs.read(track.path),puter.kv.get('efir-text-'+track.id),puter.kv.get('efir-photo-'+track.id)
+ ]);
+ const photo=photoPath?await puter.fs.read(photoPath):null;
+ displayCloudTrack(track,audioFile,photo,text);
+}
+function displayCloudTrack(track,file,photo,text){
+ currentTrack=track;
+ resetSource(audio,URL.createObjectURL(audioBlob(file)));
+ resetSource(cover,photo?URL.createObjectURL(photo):'assets/cover.jpg');
+ customDetails={title:track.title,artist:track.artist};
+ lyrics=text || [];
+ showDetails();enterPlayer();audio.load();
+ $('libraryStatus').textContent='';
+}
+async function uploadTrack(file,materials={}){
+ const id=crypto.randomUUID();
+ const extension=file.name.match(/\.[a-z0-9]{1,8}$/i)?.[0] || '';
+ const track={id,path:'efir-audio-'+id+extension,title:file.name.replace(/\.[^.]+$/,'') || 'Мой трек',
+  artist:'Своя музыка',created:Date.now(),...materials.details};
+ $('libraryStatus').textContent='Сохраняем трек в аккаунте…';
+ const written=[];
+ try{
+  await puter.fs.write(track.path,file);written.push(track.path);
+  if(materials.text)await puter.kv.set('efir-text-'+id,materials.text);
+  if(materials.photo){
+   const path='efir-cover-'+id;
+   await puter.fs.write(path,materials.photo);written.push(path);
+   await puter.kv.set('efir-photo-'+id,path);
+  }
+ }catch(error){
+  await Promise.allSettled(written.map(path=>puter.fs.delete(path)));
+  throw error;
+ }
+ await puter.kv.set(trackKey+id,track);
+ displayCloudTrack(track,file,materials.photo,materials.text);
+}
+async function openLocal(){
+ await ready;
+ currentTrack=null;customDetails=null;
+ fileDetails={title:'Тише воды',artist:'Демо-трек'};
+ lyrics=demoLyrics;
+ resetSource(audio,'assets/demo.wav');resetSource(cover,'assets/cover.jpg');
+ for(const key of ['audio','details','photo','text']){
+  if(localMaterials[key])apply(key,localMaterials[key]);
+ }
+ showDetails();enterPlayer();
+}
+$('backLibrary').onclick=()=>task(async()=>{
+ audio.pause();currentTrack=null;
+ $('playerScreen').hidden=true;$('library').hidden=false;
+ window.scrollTo(0,0);
+ accountUI();
+ if(user)await listTracks();
+});
+$('openDemo').onclick=()=>task(openLocal);
+$('retryLibrary').onclick=()=>task(user?listTracks:restoreAccount);
+$('addTrack').onclick=()=>$('audioFile').click();
+$('importTrack').onclick=()=>task(()=>uploadTrack(localMaterials.audio,localMaterials));
+$('accountBtn').onclick=()=>task(async()=>{
+ if(!window.puter)throw new Error('SDK unavailable');
+ if(user){
+  if(pendingAudio)pendingAudio();
+  await puter.auth.signOut();location.reload();return;
+ }
+ await puter.auth.signIn({attempt_temp_user_creation:false,request_auth:true});
+ await restoreAccount();
+});
+async function restoreAccount(){
+ await ready;
+ if(window.puter && puter.auth.isSignedIn()){
+  user=await puter.auth.getUser();
+  accountUI();await listTracks();
+ }else accountUI();
+}
+task(restoreAccount);
 $('settingsBtn').onclick=()=>$('settings').showModal();
 $('closeSettings').onclick=()=>$('settings').close();
 $('changeTrack').onclick=()=>$('audioFile').click();
@@ -283,7 +455,7 @@ $('detailsBtn').onclick=async()=>{
 };
 $('cancelDetails').onclick=()=>$('details').close();
 $('trackTitle').oninput=()=>$('trackTitle').setCustomValidity('');
-$('detailsForm').onsubmit=event=>{
+$('detailsForm').onsubmit=async event=>{
  event.preventDefault();
  const title=$('trackTitle').value.trim();
  if(!title){
@@ -291,11 +463,10 @@ $('detailsForm').onsubmit=event=>{
   $('trackTitle').reportValidity();
   return;
  }
- save('details',{title,artist:$('trackArtist').value.trim()});
- $('details').close();
+ if(await save('details',{title,artist:$('trackArtist').value.trim()}))$('details').close();
 };
 const draft=$('draft');
-$('textBtn').onclick=async()=>{
+$('addLyrics').onclick=$('textBtn').onclick=async()=>{
  $('settings').close();
  await ready;
  draft.value=lyrics.join('\n');
@@ -319,7 +490,7 @@ $('stamp').onclick=()=>{
 };
 draft.oninput=()=>draft.setCustomValidity('');
 $('cancel').onclick=()=>$('editor').close();
-$('editor').querySelector('form').onsubmit=event=>{
+$('editor').querySelector('form').onsubmit=async event=>{
  event.preventDefault();
  const rows=draft.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
  try{
@@ -330,7 +501,6 @@ $('editor').querySelector('form').onsubmit=event=>{
   draft.reportValidity();
   return;
  }
- save('text',rows);
- $('editor').close();
+ if(await save('text',rows))$('editor').close();
 };
 buildLines();window.addEventListener('resize',position);

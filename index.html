@@ -5,10 +5,23 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#09090a">
   <title>Эфир — Музыкальный плеер</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
-  <div class="stage">
+  <main id="library" class="library">
+    <div class="library-brand"><span aria-hidden="true">♫</span> prod. by. думан</div>
+    <div class="library-heading"><h1>Моя музыка</h1><button id="addTrack" hidden>＋ Добавить трек</button></div>
+    <p class="library-note" id="accountNote">Войди, чтобы слушать свою музыку с любого устройства.</p>
+    <button class="account-button" id="accountBtn">Войти через Puter</button>
+    <button class="account-button" id="importTrack" hidden>Перенести трек с устройства</button>
+    <p id="libraryStatus" role="status"></p>
+    <div id="trackList"></div>
+    <p id="emptyLibrary" hidden>Здесь появится твоя музыка. Добавь первый трек со своего устройства.</p>
+    <button id="retryLibrary" hidden>Обновить библиотеку</button>
+    <button id="openDemo">Послушать демо <span aria-hidden="true">↗</span></button>
+  </main>
+  <div class="stage" id="playerScreen" hidden>
+    <button id="backLibrary">‹ Моя музыка</button>
     <header>
       <div class="clock"><strong id="clock"></strong> <span id="day"></span></div>
       <button class="capsule" id="settingsBtn" title="Настройки плеера" aria-label="Настроить музыку, обложку и текст">
@@ -33,7 +46,7 @@
         <div class="transport"><button id="prev" data-icon="prev" aria-label="Предыдущая строка"></button><button id="play" data-icon="play" aria-label="Воспроизвести"></button><button id="next" data-icon="next" aria-label="Следующая строка"></button></div>
       </section>
       <section class="lyrics" aria-label="Текст песни">
-        <div class="viewport"><div id="lines"></div></div>
+        <button id="addLyrics" hidden>＋ Добавить текст</button><div class="viewport"><div id="lines"></div></div>
       </section>
       <section class="widgets" aria-label="Виджеты">
         <div class="pulse card" aria-label="Декоративный индикатор пульса">
@@ -56,7 +69,7 @@
       </section>
     </main>
   </div>
-  <audio id="audio" src="assets/demo.wav" preload="metadata"></audio>
+  <audio id="audio" preload="metadata"></audio>
   <input hidden type="file" id="audioFile"><input hidden type="file" id="photoFile" accept="image/*">
   <dialog id="settings" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Настройки плеера</h2>
     <div class="settings-list"><button id="audioBtn">Выбрать музыку</button><button id="detailsBtn">Название и артист</button><button id="photoBtn">Выбрать фото</button><button id="textBtn">Изменить текст</button><button id="loop" aria-pressed="false">Повтор трека</button><button id="mute" aria-pressed="false">Без звука</button><button id="screen">Полный экран</button></div>
@@ -85,6 +98,6 @@
       <div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div>
     </form>
   </dialog>
-  <div role="status" id="status"></div><script src="app.js?v=8"></script>
+  <div role="status" id="status"></div><script defer src="https://js.puter.com/v2/"></script><script defer src="app.js?v=9"></script>
 </body>
 </html>

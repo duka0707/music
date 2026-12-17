@@ -158,3 +158,33 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
 .timing-tools button { min-height: 44px; padding: 6px 10px; border-radius: 10px; background: #29292c; font-size: 14px; }
 #previewTime { font-size: 13px; font-variant-numeric: tabular-nums; }
 #stamp { margin-left: auto; }
+
+[hidden] { display: none !important; }
+.library {
+  display: block;
+  width: min(100%, 800px);
+  margin: auto;
+  padding: max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  min-height: 100svh;
+}
+.library-brand { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.library-brand span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--pink); }
+.library-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 42px 0 6px; }
+.library-heading h1 { margin: 0; font-size: clamp(32px,6vw,52px); letter-spacing: -.05em; }
+#addTrack { min-height: 44px; padding: 10px 16px; border-radius: 24px; background: #f3f1f3; color: #151517; font-size: 15px; font-weight: 650; }
+.library-note, #emptyLibrary { color: #bbb9bf; font-size: 14px; }
+#trackList { display: grid; gap: 8px; margin-top: 24px; }
+.library-row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 11px; border: 1px solid #ffffff24; border-radius: 16px; background: #18181be8; }
+.library-row img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; }
+.library-row span { flex: 1; min-width: 0; }
+.library-row strong, .library-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.library-row small { margin-top: 4px; color: #bbb; }
+.library-row::after { content: '›'; padding-right: 10px; font-size: 24px; color: #ccc; }
+#openDemo, #backLibrary, #addLyrics { min-height: 44px; font-size: 14px; color: #eee; }
+#openDemo { margin-top: 20px; }
+#addLyrics { position: relative; z-index: 1; align-self: flex-start; }
+
+.account-button, #retryLibrary { min-height: 44px; border: 1px solid #ffffff33; border-radius: 14px; padding: 8px 14px; margin: 4px 6px 4px 0; }
+#libraryStatus { color: #e3c9b9; font-size: 14px; }
+#libraryStatus:empty { margin: 0; }
+.library-row .record { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle,#eee 5%,#f23459 6% 29%,#27272b 30% 65%,#404046 66%); }
