@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}
+*{box-sizing:border-box}
 :root{color-scheme:dark;--pink:#ff345e;--border:#373739;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#09090a;color:#f7f7f8}
 body{margin:0;background:radial-gradient(ellipse at 53% 85%,#131117 0,transparent 48%),#09090a}
 button,input,textarea{font:inherit;color:inherit}
@@ -26,6 +26,117 @@ main{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr);grid-templat
 .widgets{grid-area:widgets;display:grid;grid-template-columns:1fr 1fr;gap:10px}.widgets .card{padding:10px min(1.3vw,20px) 14px;min-width:0}.widgets h2{margin:0 0 7px;font-size:clamp(12px,1.15vw,17px);font-weight:600}.pulse h2 span{color:var(--pink)}.reading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:clamp(8px,1.7vw,25px)}.reading strong{font-size:clamp(35px,4.6vw,67px);letter-spacing:-.06em;line-height:1.05}.reading small{color:#ccc;font-size:clamp(10px,1.18vw,17px)}.pulse svg{width:100%;height:27px;fill:none;stroke:#ddd;stroke-width:1.4}.playing .pulse h2 span{display:inline-block;animation:beat .625s infinite}@keyframes beat{35%{transform:scale(1.22)}}
 .choices{margin:0}.choices legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.choices label{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:clamp(13px,1.4vw,19px);min-height:clamp(24px,2.5vw,35px)}.choices input{appearance:none;margin:0;width:19px;height:19px;border:1px solid #777;border-radius:50%;cursor:pointer}.choices input:checked{background:#fff;border-color:white}.choices input:checked:after{content:"";display:block;width:8px;height:4px;border:solid #171719;border-width:0 0 2px 2px;transform:translate(4px,4px) rotate(-45deg)}
 dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;background:#171719;color:white;padding:22px}dialog::backdrop{background:#000a;backdrop-filter:blur(7px)}dialog h2{margin:0 0 14px;font-size:23px}dialog p{color:#bbb;font-size:14px;line-height:1.45}textarea{width:100%;height:190px;background:#0b0b0c;border:1px solid #444;border-radius:10px;padding:12px}.settings-list{display:grid}.settings-list button{padding:12px 0;border-bottom:1px solid #303032}.settings-list button[aria-pressed=true]:after{content:"✓";color:var(--pink);float:right}.done{padding:9px 15px;background:#f4f4f5;color:#121214;font-weight:600;border-radius:20px;margin-top:14px}.actions{display:flex;align-items:baseline;justify-content:flex-end;gap:20px}#status:not(:empty){position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#252528;padding:10px 16px;border-radius:12px;z-index:4}
-@media(orientation:portrait),(max-width:640px){.stage{padding-left:18px;padding-right:18px}header{height:48px}.clock span{display:none}.indicators{gap:7px}.battery i{width:4px;height:11px}.signal{gap:2px}.signal i{width:3px}.signal i:last-child{height:13px}main{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "player" "lyrics" "widgets";gap:12px;max-width:610px;margin:auto}.art{height:clamp(144px,24svh,270px);aspect-ratio:auto}.player{padding:10px 16px 4px}.track strong{font-size:23px}.transport button{height:37px}.lyrics{height:clamp(190px,30svh,370px);margin-top:4px}.lyrics-label{top:0}.viewport{inset:25px 0 0}.line{font-size:clamp(28px,7.3vw,44px);padding:13px 0}.widgets .card{padding:11px 15px}.reading{margin-top:8px}.reading strong{font-size:40px}.choices label{min-height:24px}.art,.card{border-radius:20px}}
-@media(orientation:landscape) and (max-height:500px) and (min-width:641px){.stage{padding-top:5px;padding-bottom:7px}header{height:37px}.capsule{height:27px}.capsule img{height:20px;width:20px}main{row-gap:7px}.art{height:30svh;aspect-ratio:auto}.player{padding-top:6px}#seek{margin-top:0}.transport button{height:27px}.widgets .card{padding:6px 11px}.reading{margin-top:0}.pulse svg{height:16px}.widgets h2{margin-bottom:2px}.choices label{min-height:18px}.lyrics-label{top:-17px;font-size:11px}.viewport{bottom:0}}
-@media(prefers-reduced-motion:reduce){*,*:after{transition:none!important;animation:none!important}}
+@media (orientation: portrait), (max-height: 540px) and (orientation: landscape) {
+  .stage {
+    --gutter: clamp(12px, 3.6vw, 26px);
+    padding: max(8px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+             max(12px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  }
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    padding-bottom: 8px;
+  }
+  .capsule {
+    position: static;
+    transform: none;
+    width: clamp(148px, 44vw, 220px);
+    height: 44px;
+  }
+  .clock span { display: none; }
+  .indicators { justify-self: end; align-items: center; gap: 6px; }
+  .battery i { width: 4px; height: 12px; }
+  .signal { gap: 2px; }
+  .signal i { width: 3px; }
+  .signal i:last-child { height: 15px; }
+  .player { min-width: 0; padding: 8px 14px 3px; }
+  .track { min-height: 44px; }
+  .track strong { font-size: clamp(18px, 5vw, 24px); }
+  #seek { height: 26px; margin: 0 0 -5px; }
+  .transport { gap: clamp(2px, 2vw, 14px); }
+  .transport button { width: 44px; height: 44px; }
+  .lyrics { min-width: 0; display: flex; flex-direction: column; }
+  .lyrics-label { position: static; align-self: start; min-height: 44px; }
+  .viewport { position: relative; inset: auto; flex: 1; min-height: var(--active-height, 0px); }
+  #lines { right: 0; }
+  .line { font-size: clamp(25px, 7vw, 42px); padding: 9px 0; }
+  .choices label { min-height: 30px; }
+  .widgets .card { padding: 9px 12px; }
+  .art, .card { border-radius: 18px; }
+  dialog {
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 18px;
+  }
+  textarea { font-size: 16px; height: clamp(88px, 26dvh, 210px); }
+  .settings-list button, .actions button, .done { min-height: 44px; }
+}
+@media (orientation: portrait) {
+  .stage { max-width: 660px; display: flex; flex-direction: column; }
+  main {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "art" "player" "lyrics" "widgets";
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+    gap: clamp(8px, 1.3svh, 14px);
+  }
+  .art { aspect-ratio: auto; height: clamp(132px, 23svh, 280px); }
+  .lyrics { min-height: clamp(168px, 23svh, 320px); }
+  .widgets { gap: 10px; }
+  .reading { margin-top: 8px; }
+  .reading strong { font-size: clamp(38px, 11vw, 52px); }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  main {
+    grid-template-columns: minmax(94px, .8fr) minmax(0, 1.4fr);
+    grid-template-areas: "art player" "lyrics lyrics" "widgets widgets";
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+  }
+  .art { height: auto; }
+  .caption { flex-direction: column; align-items: start; gap: 2px; }
+  .caption strong { max-width: 100%; }
+  .caption b { font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .stage { padding-top: max(4px, env(safe-area-inset-top)); }
+  header { padding-bottom: 4px; }
+  main {
+    grid-template-columns: minmax(182px, 34%) minmax(0, 1fr);
+    column-gap: clamp(14px, 4vw, 42px);
+    row-gap: 6px;
+  }
+  .art { height: clamp(72px, 22svh, 120px); aspect-ratio: auto; }
+  .lyrics-label { min-height: 38px; }
+  .line { font-size: clamp(24px, 3.8vw, 39px); }
+  .track strong { font-size: 19px; }
+  .transport { gap: 2px; }
+  .widgets { gap: 6px; }
+  .widgets .card { padding: 6px 8px; }
+  .reading { flex-wrap: wrap; margin-top: 5px; gap: 2px; }
+  .reading strong { font-size: 32px; }
+  .pulse svg { height: 19px; }
+  .choices label { min-height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *:after { transition: none !important; animation: none !important; }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  main {
+    grid-template-columns: minmax(56px, 11%) minmax(138px, 24%) minmax(0, 1fr);
+    grid-template-areas: "art player lyrics" "widgets widgets lyrics";
+    gap: 8px;
+  }
+  .art { height: auto; }
+  .caption { flex-direction: column; align-items: start; gap: 3px; }
+  .caption strong { max-width: 100%; }
+  .caption b { font-size: 10px; }
+  .player { padding-inline: 6px; }
+  .track strong { font-size: 17px; }
+  .transport { gap: 0; }
+  .transport button { flex: 1; }
+  .lyrics { margin-left: 6px; }
+}

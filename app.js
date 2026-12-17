@@ -46,6 +46,7 @@ function buildLines(){
 }
 function position(){
  const el=lines.children[active];if(el){
+  lines.parentElement.style.setProperty('--active-height',el.offsetHeight+'px');
   const offset=Math.max(0,lines.parentElement.clientHeight*.46-el.offsetHeight/2);
   lines.style.transform='translateY('+(offset-el.offsetTop)+'px)';
  }
