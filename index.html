@@ -5,18 +5,21 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#09090a">
   <title>Эфир — Текст песни</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div class="stage">
     <header>
       <div class="clock"><strong id="clock"></strong> <span id="day"></span></div>
       <button class="capsule" id="settingsBtn" title="Настройки плеера" aria-label="Настроить музыку, обложку и текст">
-        <img id="miniCover" src="assets/cover.jpg" alt="">
-        <span><strong data-title>Тише воды</strong><small data-artist>Демо-трек</small></span>
-        <b class="dots" aria-hidden="true">···</b>
+        <svg class="music-logo" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" fill="currentColor"/><path d="M11 18V9l10-2v9M11 12l10-2" fill="none" stroke="white" stroke-width="2"/><g fill="white"><ellipse cx="9" cy="18.5" rx="3" ry="2.5"/><ellipse cx="19" cy="16.5" rx="3" ry="2.5"/></g></svg>
+        <strong>prod. by. думан</strong>
       </button>
-      <div class="indicators" aria-hidden="true"><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"><i></i><i></i><i></i></span></div>
+      <div class="indicators" aria-hidden="true">
+        <span class="signal"><i></i><i></i><i></i><i></i></span>
+        <b>LTE</b>
+        <svg class="wifi" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 5a13 13 0 0 1 16 0M5 8a8 8 0 0 1 10 0M8 11a3.5 3.5 0 0 1 4 0"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/></svg>
+      </div>
     </header>
     <main>
       <button class="art" id="changeCover" aria-label="Выбрать фото обложки">
@@ -43,6 +46,14 @@
           <label>Звук<input type="radio" name="answer"></label>
           <label>Флекс<input type="radio" name="answer"></label>
         </fieldset>
+        <template id="progressWidgets">
+          <div class="card metric"><h2>Ход трека</h2><strong data-value="percent"></strong><progress max="100" value="0" aria-label="Ход трека"></progress></div>
+          <div class="card metric"><h2>Строка</h2><strong data-value="line"></strong><small data-value="total"></small></div>
+        </template>
+        <template id="timeWidgets">
+          <div class="card metric"><h2>В эфире</h2><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small data-value="state"></small></div>
+          <div class="card metric"><h2>Осталось</h2><strong data-value="remaining"></strong><small>до конца трека</small></div>
+        </template>
       </section>
     </main>
   </div>
@@ -53,6 +64,6 @@
     <button class="done" id="closeSettings">Готово</button>
   </dialog>
   <dialog id="editor" aria-labelledby="editorTitle"><form method="dialog"><h2 id="editorTitle">Текст песни</h2><p>Каждая строка — отдельный фрагмент. Время трека делится между ними поровну.</p><textarea id="draft" required aria-label="Строки песни"></textarea><div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div></form></dialog>
-  <div role="status" id="status"></div><script src="app.js?v=3"></script>
+  <div role="status" id="status"></div><script src="app.js?v=4"></script>
 </body>
 </html>

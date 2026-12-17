@@ -28,6 +28,32 @@ let active=-1;
 const pad=n=>String(n).padStart(2,'0');
 const format=(n,p=false)=>(p?pad(Math.floor(n/60)):Math.floor(n/60))+':'+pad(Math.floor(n%60));
 const length=()=>Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+function selectWidgets(){
+ const variants=[null,'progressWidgets','timeWidgets'];
+ let selected=Math.floor(Math.random()*variants.length);
+ try{
+  const previous=sessionStorage.getItem('efir-widget-pair');
+  if(previous!==null)selected=(Number(previous)+1)%variants.length;
+  sessionStorage.setItem('efir-widget-pair',String(selected));
+ }catch{/* Storage can be unavailable in private browsing. */}
+ const template=$(variants[selected]);
+ if(template)document.querySelector('.widgets').replaceChildren(template.content.cloneNode(true));
+}
+selectWidgets();
+const widgetValues=Object.fromEntries(Array.from(document.querySelectorAll('.widgets [data-value]'),el=>[el.dataset.value,el]));
+const widgetProgress=document.querySelector('.widgets progress');
+function updateWidgets(index,fraction,remaining){
+ if(widgetProgress){
+  widgetProgress.value=fraction*100;
+  widgetValues.percent.textContent=Math.floor(fraction*100)+'%';
+  widgetValues.line.textContent=pad(index+1);
+  widgetValues.total.textContent='из '+lyrics.length;
+ }
+ if(widgetValues.remaining){
+  widgetValues.remaining.textContent=format(remaining);
+  widgetValues.state.textContent=audio.paused?'Пауза':'Играет';
+ }
+}
 function jump(i){if(length())audio.currentTime=Math.max(0,Math.min(lyrics.length-1,i))*length()/lyrics.length;refresh()}
 function buildLines(){
  lines.replaceChildren();
@@ -57,11 +83,12 @@ function refresh(){
  $('elapsed').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(pad).join(':');
  $('seek').style.setProperty('--progress',frac*100+'%');
  const i=Math.min(lyrics.length-1,Math.floor(frac*lyrics.length));
+ updateWidgets(i,frac,Math.max(0,d-t));
  if(i!==active){lines.children[active]?.classList.remove('active');active=i;lines.children[i]?.classList.add('active');position()}
 }
 let timer;
 function message(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3800)}
-function playState(){document.body.classList.toggle('playing',!audio.paused);icon($('play'),audio.paused?'play':'pause');$('play').ariaLabel=audio.paused?'Воспроизвести':'Пауза'}
+function playState(){refresh();document.body.classList.toggle('playing',!audio.paused);icon($('play'),audio.paused?'play':'pause');$('play').ariaLabel=audio.paused?'Воспроизвести':'Пауза'}
 audio.onloadedmetadata=buildLines;audio.ontimeupdate=refresh;audio.onplay=audio.onpause=playState;
 audio.onerror=()=>message('Не удалось прочитать аудио. Выберите другой файл.');
 $('play').onclick=async()=>{try{if(audio.paused)await audio.play();else audio.pause()}catch{message('Не удалось воспроизвести аудио. Проверьте файл.')}};
@@ -85,7 +112,6 @@ function apply(key,value){
  const el=key==='photo'?$('cover'):audio;
  if(el.src.startsWith('blob:'))URL.revokeObjectURL(el.src);
  el.src=URL.createObjectURL(value);
- if(key==='photo')$('miniCover').src=el.src;
  if(key==='audio'){
   audio.load();
   const title=value.name.replace(/\.[^.]+$/,'')||'Мой трек';

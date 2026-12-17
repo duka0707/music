@@ -11,12 +11,12 @@ header{display:flex;align-items:flex-start;justify-content:space-between;positio
 .capsule img{width:25px;height:25px;border-radius:50%;object-fit:cover}.capsule span,.track{min-width:0;overflow:hidden}.capsule strong,.capsule small,.track strong,.track small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.capsule strong{font-size:12px}.capsule small{font-size:10px;color:#acacae}.dots{margin-left:auto;color:#999;letter-spacing:1px}
 .indicators,.signal,.battery{display:flex;align-items:flex-end}.indicators{gap:19px;padding:5px 0}.signal{gap:3px}.signal i,.battery i{display:block;border-radius:2px;background:#f4f4f6}.signal i{width:4px;height:5px}.signal i:nth-child(2){height:9px}.signal i:nth-child(3){height:13px}.signal i:last-child,.battery i{height:17px}.battery{gap:2px}.battery i{width:8px}
 main{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr);grid-template-areas:"art lyrics" "player lyrics" "widgets lyrics";column-gap:5.3%;row-gap:clamp(10px,2.5svh,20px)}
-.art{grid-area:art;aspect-ratio:1.64;position:relative;overflow:hidden;border-radius:23px;isolation:isolate;background:#242426}
+.art{grid-area:art;aspect-ratio:1.94;position:relative;overflow:hidden;border-radius:23px;isolation:isolate;background:#242426}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000c,transparent 55%);pointer-events:none}
 .caption{position:absolute;bottom:9%;left:4.5%;right:4.5%;display:flex;gap:10px;justify-content:space-between;align-items:center;z-index:1;font-size:clamp(13px,1.3vw,19px);text-shadow:0 1px 5px #000}.caption strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.caption b,.times{font-variant-numeric:tabular-nums}
 .card{border:1px solid var(--border);background:#101011;border-radius:clamp(18px,2.2vw,30px)}
 .player{grid-area:player;padding:clamp(10px,1vw,15px) 5% 3px}.track{display:block;width:100%}.track strong{font-size:clamp(20px,2.15vw,32px);letter-spacing:-.03em;line-height:1.18}.track small{font-size:clamp(13px,1.35vw,19px);color:#a7a7aa;margin-top:2px}
-#seek{--progress:0%;display:block;width:100%;height:18px;margin:clamp(6px,1.3vw,21px) 0 -4px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+#seek{--progress:0%;display:block;width:100%;height:18px;margin:clamp(3px,.7vw,12px) 0 -4px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
 #seek::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,#fff var(--progress),#525254 var(--progress))}
 #seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:5px;height:3px;background:white;border-radius:2px}
 #seek::-moz-range-track{height:3px;background:#525254}#seek::-moz-range-progress{height:3px;background:white}#seek::-moz-range-thumb{width:5px;height:3px;border:0;background:white}
@@ -46,16 +46,16 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
     width: clamp(148px, 44vw, 220px);
     height: 44px;
   }
-  .clock span { display: none; }
+  .clock span { display: inline; }
   .indicators { justify-self: end; align-items: center; gap: 6px; }
   .battery i { width: 4px; height: 12px; }
   .signal { gap: 2px; }
   .signal i { width: 3px; }
   .signal i:last-child { height: 15px; }
-  .player { min-width: 0; padding: 8px 14px 3px; }
+  .player { min-width: 0; padding: 4px 14px 1px; }
   .track { min-height: 44px; }
   .track strong { font-size: clamp(18px, 5vw, 24px); }
-  #seek { height: 26px; margin: 0 0 -5px; }
+  #seek { height: 22px; margin: 0 0 -5px; }
   .transport { gap: clamp(2px, 2vw, 14px); }
   .transport button { width: 44px; height: 44px; }
   .lyrics { min-width: 0; display: flex; flex-direction: column; }
@@ -84,22 +84,11 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
     grid-template-rows: auto auto minmax(min-content, 1fr) auto;
     gap: clamp(8px, 1.3svh, 14px);
   }
-  .art { aspect-ratio: auto; height: clamp(132px, 23svh, 280px); }
+  .art { aspect-ratio: auto; height: clamp(110px, 19svh, 232px); }
   .lyrics { min-height: clamp(168px, 23svh, 320px); }
   .widgets { gap: 10px; }
   .reading { margin-top: 8px; }
   .reading strong { font-size: clamp(38px, 11vw, 52px); }
-}
-@media (orientation: portrait) and (max-height: 720px) {
-  main {
-    grid-template-columns: minmax(94px, .8fr) minmax(0, 1.4fr);
-    grid-template-areas: "art player" "lyrics lyrics" "widgets widgets";
-    grid-template-rows: auto minmax(min-content, 1fr) auto;
-  }
-  .art { height: auto; }
-  .caption { flex-direction: column; align-items: start; gap: 2px; }
-  .caption strong { max-width: 100%; }
-  .caption b { font-size: 11px; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
   .stage { padding-top: max(4px, env(safe-area-inset-top)); }
@@ -109,7 +98,7 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
     column-gap: clamp(14px, 4vw, 42px);
     row-gap: 6px;
   }
-  .art { height: clamp(72px, 22svh, 120px); aspect-ratio: auto; }
+  .art { height: clamp(56px, 17svh, 95px); aspect-ratio: auto; }
   .lyrics-label { min-height: 38px; }
   .line { font-size: clamp(24px, 3.8vw, 39px); }
   .track strong { font-size: 19px; }
@@ -124,19 +113,42 @@ dialog{width:min(390px,92vw);border:1px solid var(--border);border-radius:22px;b
 @media (prefers-reduced-motion: reduce) {
   *, *:after { transition: none !important; animation: none !important; }
 }
-@media (orientation: landscape) and (max-height: 430px) {
-  main {
-    grid-template-columns: minmax(56px, 11%) minmax(138px, 24%) minmax(0, 1fr);
-    grid-template-areas: "art player lyrics" "widgets widgets lyrics";
-    gap: 8px;
-  }
-  .art { height: auto; }
-  .caption { flex-direction: column; align-items: start; gap: 3px; }
-  .caption strong { max-width: 100%; }
-  .caption b { font-size: 10px; }
-  .player { padding-inline: 6px; }
-  .track strong { font-size: 17px; }
-  .transport { gap: 0; }
-  .transport button { flex: 1; }
-  .lyrics { margin-left: 6px; }
+.music-logo { width: 27px; height: 27px; flex: none; color: #f23459; }
+.capsule { justify-content: center; width: max-content; gap: 8px; min-height: 44px; padding: 4px 15px 4px 8px; touch-action: manipulation; }
+.capsule strong { font-size: 14px; letter-spacing: -.025em; }
+.indicators { align-items: center; gap: 6px; min-height: 28px; }
+.indicators b { font-size: 12px; }
+.wifi { width: 19px; height: 16px; }
+.widgets .metric { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.metric strong { font-size: clamp(24px,3.6vw,52px); line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.metric small { color: #bbb; font-size: 12px; }
+.metric progress { width: 100%; height: 4px; accent-color: var(--pink); }
+.levels { display: flex; gap: 4px; align-items: center; height: 32px; }
+.levels i { background: var(--pink); border-radius: 3px; width: 5px; height: 42%; }
+.levels i:nth-child(even) { height: 80%; animation-delay: -.25s; }
+.levels i:nth-child(3) { height: 100%; animation-delay: -.4s; }
+@media (prefers-reduced-motion: no-preference) {
+  .playing .levels i { animation: level .65s ease-in-out infinite alternate; animation-delay: inherit; }
+  .playing .levels i:nth-child(even) { animation-delay: -.25s; }
+  @keyframes level { to { transform: scaleY(.4); } }
+}
+@media (orientation: portrait), (orientation: landscape) and (max-height: 540px) {
+  .clock { line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .clock strong, .clock span { white-space: nowrap; }
+  .clock span { font-size: 12px; }
+  .settings-list { gap: 6px; }
+  .settings-list button { padding: 10px 15px; min-height: 46px; border: 0; background: #252528; border-radius: 12px; }
+  #closeSettings { width: 100%; text-align: center; }
+  .metric strong { font-size: clamp(24px,6vw,40px); }
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  .clock span { display: block; font-size: clamp(10px,2.8vw,12px); }
+  .indicators { gap: 4px; }
+  .capsule { padding-right: 10px; gap: 6px; }
+  .capsule strong { font-size: 13px; }
+  #settings { inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 520px; border-radius: 24px 24px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .settings-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #settings { width: min(540px,90vw); }
 }
