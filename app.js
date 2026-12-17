@@ -8,6 +8,49 @@ const shapes = {
 function icon(el,name){el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[name]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon));
 const audio=$('audio'), lines=$('lines');
+const cover=$('cover');
+function updateCoverColors(){
+ const canvas=document.createElement('canvas');
+ canvas.width=32;
+ canvas.height=32;
+ const context=canvas.getContext('2d');
+ let dominant;
+ if(context && cover.naturalWidth){
+  try{
+   context.drawImage(cover,0,0,32,32);
+   const pixels=context.getImageData(0,0,32,32).data;
+   const groups=new Map();
+   for(let i=0;i<pixels.length;i+=4){
+    const r=pixels[i],g=pixels[i+1],b=pixels[i+2],alpha=pixels[i+3]/255;
+    if(alpha===0)continue;
+    const key=((r>>6)<<4)|((g>>6)<<2)|(b>>6);
+    const group=groups.get(key) || {weight:0,r:0,g:0,b:0};
+    const chroma=Math.max(r,g,b)-Math.min(r,g,b);
+    const weight=alpha*(1+chroma/128);
+    group.weight+=weight;
+    group.r+=r*weight;
+    group.g+=g*weight;
+    group.b+=b*weight;
+    groups.set(key,group);
+    if(!dominant || group.weight>dominant.weight)dominant=group;
+   }
+  }catch{/* A browser may restrict canvas access for local files. */}
+ }
+ const root=document.documentElement.style;
+ if(dominant){
+  const channels=[dominant.r,dominant.g,dominant.b].map(sum=>sum/dominant.weight);
+  const tint=(scale,base)=>'rgb('+channels.map(value=>Math.round(value*scale+base)).join(',')+')';
+  root.setProperty('--cover-glow',tint(.38,8));
+  root.setProperty('--cover-base',tint(.16,4));
+ }else{
+  root.removeProperty('--cover-glow');
+  root.removeProperty('--cover-base');
+ }
+ document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--cover-base').trim();
+}
+cover.addEventListener('load',updateCoverColors);
+cover.addEventListener('error',updateCoverColors);
+if(cover.complete)updateCoverColors();
 let lyrics=[
  '[00:00.00] Тише воды — там, где спит рассвет (тише)',
  '[00:05.50] Только ветер знает дорогу домой',
