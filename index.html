@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ru">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,10 +8,14 @@
   <title>Эфир — Музыкальный плеер</title>
   <link rel="stylesheet" href="style.css?v=10">
 </head>
+
 <body>
   <main id="library" class="library">
-    <div class="library-brand"><span aria-hidden="true">♫</span> prod. by. думан<button id="reloadSite" type="button">Обновить сайт</button></div>
-    <div class="library-heading"><h1>Моя музыка</h1><button id="addTrack" hidden>＋ Добавить трек</button></div>
+    <div class="library-brand"><span aria-hidden="true">♫</span> prod. by. думан<button id="reloadSite"
+        type="button">Обновить сайт</button></div>
+    <div class="library-heading">
+      <h1>Моя музыка</h1><button id="addTrack" hidden>＋ Добавить трек</button>
+    </div>
     <p class="library-note" id="accountNote">Войди, чтобы слушать свою музыку с любого устройства.</p>
     <button class="account-button" id="accountBtn">Войти через Puter</button>
     <button class="account-button" id="importTrack" hidden>Перенести трек с устройства</button>
@@ -22,15 +27,27 @@
   </main>
   <div class="stage" id="playerScreen" hidden>
     <header>
-      <button type="button" class="clock" id="backLibrary" aria-label="Вернуться на главный экран" title="На главный экран"><strong id="clock"></strong> <span id="day"></span></button>
+      <button type="button" class="clock" id="backLibrary" aria-label="Вернуться на главный экран"
+        title="На главный экран"><strong id="clock"></strong> <span id="day"></span></button>
       <button class="capsule" id="settingsBtn" title="Настройки плеера" aria-label="Настроить музыку, обложку и текст">
-        <svg class="music-logo" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" fill="currentColor"/><path d="M11 18V9l10-2v9M11 12l10-2" fill="none" stroke="white" stroke-width="2"/><g fill="white"><ellipse cx="9" cy="18.5" rx="3" ry="2.5"/><ellipse cx="19" cy="16.5" rx="3" ry="2.5"/></g></svg>
-        <strong>prod. by. думан</strong>
+        <svg class="music-logo" viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" rx="9" fill="currentColor" />
+          <path d="M11 18V9l10-2v9M11 12l10-2" fill="none" stroke="white" stroke-width="2" />
+          <g fill="white">
+            <ellipse cx="9" cy="18.5" rx="3" ry="2.5" />
+            <ellipse cx="19" cy="16.5" rx="3" ry="2.5" />
+          </g>
+        </svg>
+        <strong>prod. by. zenrix594</strong>
       </button>
       <div class="indicators" aria-hidden="true">
         <span class="signal"><i></i><i></i><i></i><i></i></span>
         <b>LTE</b>
-        <svg class="wifi" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 5a13 13 0 0 1 16 0M5 8a8 8 0 0 1 10 0M8 11a3.5 3.5 0 0 1 4 0"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/></svg>
+        <svg class="wifi" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <path d="M2 5a13 13 0 0 1 16 0M5 8a8 8 0 0 1 10 0M8 11a3.5 3.5 0 0 1 4 0" />
+          <circle cx="10" cy="14" r="1" fill="currentColor" stroke="none" />
+        </svg>
       </div>
     </header>
     <main>
@@ -39,39 +56,70 @@
         <span class="caption"><strong data-title>Тише воды</strong><b id="elapsed">00:00:00</b></span>
       </button>
       <section class="player card" aria-label="Плеер">
-        <button class="track" id="changeTrack" title="Выбрать музыку"><strong data-title>Тише воды</strong><small data-artist>Демо-трек</small></button>
+        <button class="track" id="changeTrack" title="Выбрать музыку"><strong data-title>Тише воды</strong><small
+            data-artist>Демо-трек</small></button>
         <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
         <div class="times"><span id="time">0:00</span><span id="duration">−0:56</span></div>
-        <div class="transport"><button id="prev" data-icon="prev" aria-label="Предыдущая строка"></button><button id="play" data-icon="play" aria-label="Воспроизвести"></button><button id="next" data-icon="next" aria-label="Следующая строка"></button></div>
+        <div class="transport"><button id="prev" data-icon="prev" aria-label="Предыдущая строка"></button><button
+            id="play" data-icon="play" aria-label="Воспроизвести"></button><button id="next" data-icon="next"
+            aria-label="Следующая строка"></button></div>
       </section>
       <section class="lyrics" aria-label="Текст песни">
-        <button id="addLyrics" hidden>＋ Добавить текст</button><div class="viewport"><div id="lines"></div></div>
+        <button id="addLyrics" hidden>＋ Добавить текст</button>
+        <div class="viewport">
+          <div id="lines"></div>
+        </div>
       </section>
       <section class="widgets" aria-label="Виджеты"></section>
       <template id="widgetCatalog">
         <div class="pulse card" aria-label="Декоративный индикатор пульса">
-          <h2><span>♥</span> Пульс</h2><div class="reading"><strong>96</strong><small>уд/мин</small></div>
-          <svg viewBox="0 0 140 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 19h18l4-4 3 4h7l3-15 5 23 3-10 4 2h41l4-4 4 4h6l3-15 5 23 3-9 5 1h21"/></svg>
+          <h2><span>♥</span> Пульс</h2>
+          <div class="reading"><strong>96</strong><small>уд/мин</small></div>
+          <svg viewBox="0 0 140 30" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 19h18l4-4 3 4h7l3-15 5 23 3-10 4 2h41l4-4 4 4h6l3-15 5 23 3-9 5 1h21" />
+          </svg>
         </div>
-        <fieldset class="choices card"><legend>Ответ</legend><h2 aria-hidden="true">Ответ</h2>
+        <fieldset class="choices card">
+          <legend>Ответ</legend>
+          <h2 aria-hidden="true">Ответ</h2>
           <label>Да<input type="radio" name="answer" checked></label>
           <label>Звук<input type="radio" name="answer"></label>
           <label>Флекс<input type="radio" name="answer"></label>
         </fieldset>
-          <div class="card metric"><h2>Ход трека</h2><strong data-value="percent"></strong><progress max="100" value="0" aria-label="Ход трека"></progress></div>
-          <div class="card metric"><h2>Строка</h2><strong data-value="line"></strong><small data-value="total"></small></div>
-          <div class="card metric"><h2>В эфире</h2><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small data-value="state"></small></div>
-          <div class="card metric"><h2>Осталось</h2><strong data-value="remaining"></strong><small>до конца трека</small></div>
-        <div class="card metric"><h2>Длительность</h2><strong data-value="duration"></strong><small>весь трек</small></div>
-        <div class="card metric"><h2>Прошло</h2><strong data-value="elapsed"></strong><small>от начала</small></div>
-        <div class="card metric"><h2>Следующая строка</h2><strong data-value="nextCue"></strong><small>до перехода</small></div>
+        <div class="card metric">
+          <h2>Ход трека</h2><strong data-value="percent"></strong><progress max="100" value="0"
+            aria-label="Ход трека"></progress>
+        </div>
+        <div class="card metric">
+          <h2>Строка</h2><strong data-value="line"></strong><small data-value="total"></small>
+        </div>
+        <div class="card metric">
+          <h2>В эфире</h2><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small
+            data-value="state"></small>
+        </div>
+        <div class="card metric">
+          <h2>Осталось</h2><strong data-value="remaining"></strong><small>до конца трека</small>
+        </div>
+        <div class="card metric">
+          <h2>Длительность</h2><strong data-value="duration"></strong><small>весь трек</small>
+        </div>
+        <div class="card metric">
+          <h2>Прошло</h2><strong data-value="elapsed"></strong><small>от начала</small>
+        </div>
+        <div class="card metric">
+          <h2>Следующая строка</h2><strong data-value="nextCue"></strong><small>до перехода</small>
+        </div>
       </template>
     </main>
   </div>
   <audio id="audio" preload="metadata"></audio>
   <input hidden type="file" id="audioFile"><input hidden type="file" id="photoFile" accept="image/*">
-  <dialog id="settings" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Настройки плеера</h2>
-    <div class="settings-list"><button id="audioBtn">Выбрать музыку</button><button id="detailsBtn">Название и артист</button><button id="photoBtn">Выбрать фото</button><button id="textBtn">Изменить текст</button><button id="loop" aria-pressed="false">Повтор трека</button><button id="mute" aria-pressed="false">Без звука</button><button id="screen">Полный экран</button></div>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Настройки плеера</h2>
+    <div class="settings-list"><button id="audioBtn">Выбрать музыку</button><button id="detailsBtn">Название и
+        артист</button><button id="photoBtn">Выбрать фото</button><button id="textBtn">Изменить текст</button><button
+        id="loop" aria-pressed="false">Повтор трека</button><button id="mute" aria-pressed="false">Без
+        звука</button><button id="screen">Полный экран</button></div>
     <button class="done" id="closeSettings">Готово</button>
   </dialog>
   <dialog id="details" aria-labelledby="detailsTitle">
@@ -81,22 +129,28 @@
       <input type="text" id="trackTitle" required>
       <label for="trackArtist">Артист</label>
       <input type="text" id="trackArtist">
-      <div class="actions"><button type="button" id="cancelDetails">Отмена</button><button class="done">Сохранить</button></div>
+      <div class="actions"><button type="button" id="cancelDetails">Отмена</button><button
+          class="done">Сохранить</button></div>
     </form>
   </dialog>
   <dialog id="editor" aria-labelledby="editorTitle">
     <form method="dialog">
       <h2 id="editorTitle">Изменить текст</h2>
-      <p>Укажи начало каждой строки, например <b>[00:12.50]</b>. Или включи трек, выбери строку и нажми «Поставить метку» в нужный момент.</p>
+      <p>Укажи начало каждой строки, например <b>[00:12.50]</b>. Или включи трек, выбери строку и нажми «Поставить
+        метку» в нужный момент.</p>
       <div class="timing-tools">
         <button type="button" id="previewPlay">Слушать</button>
         <output id="previewTime" aria-live="off">00:00.00</output>
         <button type="button" id="stamp">Поставить метку</button>
       </div>
       <textarea id="draft" required aria-label="Строки песни с таймкодами"></textarea>
-      <div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button></div>
+      <div class="actions"><button type="button" id="cancel">Отмена</button><button class="done">Сохранить</button>
+      </div>
     </form>
   </dialog>
-  <div role="status" id="status"></div><script defer src="https://js.puter.com/v2/"></script><script defer src="app.js?v=10"></script>
+  <div role="status" id="status"></div>
+  <script defer src="https://js.puter.com/v2/"></script>
+  <script defer src="app.js?v=10"></script>
 </body>
+
 </html>
