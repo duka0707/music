@@ -98,6 +98,16 @@ $('loop').onclick=()=>{audio.loop=!audio.loop;$('loop').setAttribute('aria-press
 $('mute').onclick=()=>{audio.muted=!audio.muted;$('mute').setAttribute('aria-pressed',audio.muted)};
 if(!document.fullscreenEnabled)$('screen').style.display='none';
 $('screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{message('Полный экран недоступен')}};
+let fileDetails={
+ title:document.querySelector('[data-title]').textContent,
+ artist:document.querySelector('[data-artist]').textContent
+};
+let customDetails=null;
+function showDetails(){
+ const {title,artist}=customDetails || fileDetails;
+ document.querySelectorAll('[data-title]').forEach(label=>label.textContent=title);
+ document.querySelectorAll('[data-artist]').forEach(label=>label.textContent=artist);
+}
 let db;
 const ready=new Promise(resolve=>{
  try{
@@ -108,21 +118,29 @@ const ready=new Promise(resolve=>{
  }catch{resolve()}
 });
 function apply(key,value){
+ if(key==='details'){customDetails=value;showDetails();return}
  if(key==='text'){lyrics=value;buildLines();return}
  const el=key==='photo'?$('cover'):audio;
  if(el.src.startsWith('blob:'))URL.revokeObjectURL(el.src);
  el.src=URL.createObjectURL(value);
  if(key==='audio'){
   audio.load();
-  const title=value.name.replace(/\.[^.]+$/,'')||'Мой трек';
-  document.querySelectorAll('[data-title]').forEach(label=>label.textContent=title);
-  document.querySelectorAll('[data-artist]').forEach(label=>label.textContent='Своя музыка');
+  fileDetails={title:value.name.replace(/\.[^.]+$/,'')||'Мой трек',artist:'Своя музыка'};
+  showDetails();
   playState();
  }
 }
 async function save(key,value){
- await ready;apply(key,value);
- try{const tx=db.transaction('materials','readwrite');tx.objectStore('materials').put(value,key);tx.onabort=()=>message('Материал доступен до закрытия страницы.')}catch{message('Материал доступен до закрытия страницы.')}
+ await ready;
+ if(key==='audio')customDetails=null;
+ apply(key,value);
+ try{
+  const tx=db.transaction('materials','readwrite');
+  const store=tx.objectStore('materials');
+  if(key==='audio')store.delete('details');
+  store.put(value,key);
+  tx.onabort=()=>message('Материал доступен до закрытия страницы.');
+ }catch{message('Материал доступен до закрытия страницы.')}
 }
 $('settingsBtn').onclick=()=>$('settings').showModal();
 $('closeSettings').onclick=()=>$('settings').close();
@@ -132,7 +150,29 @@ for(const key of ['audio','photo']){
  const input=$(key+'File');$(key+'Btn').onclick=()=>{$('settings').close();input.click()};
  input.onchange=()=>{const file=input.files[0];if(file)save(key,file);input.value=''};
 }
-$('editTop').onclick=$('textBtn').onclick=async()=>{if($('settings').open)$('settings').close();await ready;$('draft').value=lyrics.join('\n');$('editor').showModal()};
+$('detailsBtn').onclick=async()=>{
+ await ready;
+ const current=customDetails || fileDetails;
+ $('trackTitle').value=current.title;
+ $('trackArtist').value=current.artist;
+ $('trackTitle').setCustomValidity('');
+ $('settings').close();
+ $('details').showModal();
+};
+$('cancelDetails').onclick=()=>$('details').close();
+$('trackTitle').oninput=()=>$('trackTitle').setCustomValidity('');
+$('detailsForm').onsubmit=event=>{
+ event.preventDefault();
+ const title=$('trackTitle').value.trim();
+ if(!title){
+  $('trackTitle').setCustomValidity('Введите название трека');
+  $('trackTitle').reportValidity();
+  return;
+ }
+ save('details',{title,artist:$('trackArtist').value.trim()});
+ $('details').close();
+};
+$('textBtn').onclick=async()=>{if($('settings').open)$('settings').close();await ready;$('draft').value=lyrics.join('\n');$('editor').showModal()};
 $('cancel').onclick=()=>$('editor').close();
 $('editor').querySelector('form').onsubmit=e=>{e.preventDefault();const value=$('draft').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!value.length){$('draft').focus();return}save('text',value);$('editor').close()};
 buildLines();window.addEventListener('resize',position);
